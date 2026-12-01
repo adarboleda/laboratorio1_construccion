@@ -36,7 +36,10 @@ export class PersonaService {
     return persona;
   }
 
-  async update(id: string, updatePersonaDto: UpdatePersonaDto): Promise<Persona> {
+  async update(
+    id: string,
+    updatePersonaDto: UpdatePersonaDto,
+  ): Promise<Persona> {
     const persona = await this.findOne(id);
     Object.assign(persona, updatePersonaDto);
     return this.guardar(persona);
@@ -61,7 +64,9 @@ export class PersonaService {
       return await this.personaRepository.save(persona);
     } catch (error) {
       if (this.codigoPg(error) === PG_UNIQUE_VIOLATION) {
-        throw new ConflictException('Ya existe una persona con esa identificación');
+        throw new ConflictException(
+          'Ya existe una persona con esa identificación',
+        );
       }
       throw error;
     }

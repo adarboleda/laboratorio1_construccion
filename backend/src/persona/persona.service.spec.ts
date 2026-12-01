@@ -194,7 +194,6 @@ describe('PersonaService', () => {
     await expect(accion).rejects.toThrow(ConflictException);
   });
 
-  // C11 y C12 se agregaron tras el primer reporte de cobertura (ramas 66,66 %).
   it('C11: propaga un error de base de datos distinto de unicidad', async () => {
     // ARRANGE
     repo.create.mockReturnValue(crearPersona());
