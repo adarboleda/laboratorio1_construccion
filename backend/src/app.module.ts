@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PersonaModule } from './persona/persona.module';
+import { RolModule } from './rol/rol.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -37,6 +38,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     PersonaModule,
+
+    RolModule,
   ],
   controllers: [AppController],
   providers: [AppService],
