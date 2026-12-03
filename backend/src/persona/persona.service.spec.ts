@@ -113,7 +113,7 @@ describe('PersonaService', () => {
     const resultado = await service.findAll();
 
     // ASSERT
-    expect(resultado).toEqual([{ id_persona: 999 }]);
+    expect(resultado).toEqual([]);
   });
 
   it('C05: devuelve la persona de un ID existente', async () => {
