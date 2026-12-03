@@ -23,7 +23,8 @@ jobs:
           cache: 'npm'
           cache-dependency-path: 'backend/package-lock.json'
       - name: Instalar dependencias
-        run: npm ci
+        timeout-minutes: 10
+        run: npm ci --no-audit --no-fund
       - name: Pruebas Jest y cobertura de PersonaService
         run: npm test -- --runInBand --coverage --collectCoverageFrom=src/persona/persona.service.ts
       - name: Compilar backend NestJS
