@@ -3,3 +3,10 @@ node_modules/
 dist/
 coverage/
 docs/
+scripts/
+
+lab04-kit/
+
+*.lab04.bak
+
+backend/coverage/
