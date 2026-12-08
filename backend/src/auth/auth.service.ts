@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -21,8 +22,8 @@ import { MailService } from './mail.service';
 
 // Hash de relleno: permite comparar aunque el usuario no exista y así no
 // revelar por el tiempo de respuesta qué nombres están registrados.
-const HASH_SENUELO =
-  '$2b$12$UJF4mjRbra3hCDoztq7awezdJRtIUP63gph9vOJkZoVZMXt3m4sum';
+// Se genera al arrancar a partir de un valor aleatorio: no hay hash en el código.
+const HASH_SENUELO = hash(randomUUID(), 12);
 
 @Injectable()
 export class AuthService {
@@ -213,7 +214,7 @@ export class AuthService {
     const usuario = await this.usuarios.findOneBy({ username: dto.username });
     const coincide = await compare(
       dto.password,
-      usuario?.password_hash ?? HASH_SENUELO,
+      usuario?.password_hash ?? (await HASH_SENUELO),
     );
     if (!usuario || !coincide || !usuario.estado) {
       throw new UnauthorizedException('Credenciales inválidas');

@@ -24,7 +24,7 @@ jobs:
           cache-dependency-path: 'backend/package-lock.json'
       - name: Instalar dependencias
         timeout-minutes: 10
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund --ignore-scripts
       - name: Pruebas unitarias y cobertura de Persona, Rol y Auth
         run: npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts --collectCoverageFrom=src/rol/rol.service.ts --collectCoverageFrom=src/auth/auth.service.ts --collectCoverageFrom=src/auth/codigo.service.ts --collectCoverageFrom=src/auth/jwt.strategy.ts --collectCoverageFrom=src/auth/roles.guard.ts
       - name: Compilar backend NestJS
@@ -78,7 +78,7 @@ jobs:
 
       - name: Instalar dependencias
         timeout-minutes: 10
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund --ignore-scripts
 
       - name: Ejecutar pruebas de integracion
         run: npm run test:integration
@@ -129,7 +129,7 @@ jobs:
 
       - name: Instalar dependencias
         timeout-minutes: 10
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund --ignore-scripts
 
       - name: Generar claves temporales de JWT y OTP
         run: |
