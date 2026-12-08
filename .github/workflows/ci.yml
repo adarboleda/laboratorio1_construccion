@@ -1,4 +1,4 @@
-name: CI - Backend Persona y Rol
+name: CI - Backend Identidad
 on:
   push:
     branches: [dev, test, main]
@@ -24,16 +24,16 @@ jobs:
           cache-dependency-path: 'backend/package-lock.json'
       - name: Instalar dependencias
         timeout-minutes: 10
-        run: npm ci --no-audit --no-fund
-      - name: Pruebas unitarias y cobertura de PersonaService y RolService
-        run: npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts --collectCoverageFrom=src/rol/rol.service.ts
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Pruebas unitarias y cobertura de Persona, Rol y Auth
+        run: npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts --collectCoverageFrom=src/rol/rol.service.ts --collectCoverageFrom=src/auth/auth.service.ts --collectCoverageFrom=src/auth/codigo.service.ts --collectCoverageFrom=src/auth/jwt.strategy.ts --collectCoverageFrom=src/auth/roles.guard.ts
       - name: Compilar backend NestJS
         run: npm run build
       - name: Guardar reporte de cobertura
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cobertura-persona-rol
+          name: cobertura-identidad
           path: backend/coverage/
           if-no-files-found: warn
 
@@ -78,7 +78,71 @@ jobs:
 
       - name: Instalar dependencias
         timeout-minutes: 10
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund --ignore-scripts
 
       - name: Ejecutar pruebas de integracion
         run: npm run test:integration
+
+  integrar-auth:
+    name: Integracion HTTP de autenticacion
+    needs: validar-backend
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5434'
+      DB_USER: biblioteca
+      DB_NAME: biblioteca_test
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: biblioteca
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_DB: biblioteca_test
+
+        ports:
+          - 5434:5432
+
+        options: >-
+          --health-cmd "pg_isready -U biblioteca -d biblioteca_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
+
+      - name: Instalar dependencias
+        timeout-minutes: 10
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Generar claves temporales de JWT y OTP
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "OTP_PEPPER=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Preparar base exclusiva de pruebas
+        run: |
+          export PGPASSWORD="$POSTGRES_PASSWORD"
+          # Quita los metacomandos restrict de pg_dump 17, que un psql anterior no reconoce.
+          sed -e '/^\\restrict /d' -e '/^\\unrestrict /d' ../database/01_schema.sql > /tmp/01_schema.sql
+          psql -h 127.0.0.1 -p 5434 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f /tmp/01_schema.sql
+          psql -h 127.0.0.1 -p 5434 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f ../database/02_auth.sql
+
+      - name: Pruebas HTTP con PostgreSQL (Supertest)
+        run: npm run test:e2e:lab04
